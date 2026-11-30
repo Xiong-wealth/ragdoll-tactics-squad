@@ -114,6 +114,46 @@ src/
 
 ---
 
+## 素材、来源与署名（Assets / Sources / Attribution / AI Assistance）
+
+### 必要静态资源
+
+| 路径 | 内容 | 用途 / 加载方式 |
+|---|---|---|
+| `public/models/squad_engineer.glb` | 工兵低模角色 | `src/managers/AssetLoader.ts` 用 GLTFLoader 加载一次，再按单位克隆骨架 |
+| `public/models/squad_rifleman.glb` | 步枪手低模角色 | 同上 |
+| `public/models/squad_machinegunner.glb` | 机枪手低模角色 | 同上 |
+| `public/models/enemy_basic.glb` | 敌人低模角色 | 只加载一次，运行时克隆为 8 个敌人 |
+| `public/data/level01.json` | 关卡布局（地形、雷、电台等） | `src/config/assets.ts` 的 `DataPaths.level01` |
+| `public/data/demoPath01.json` | 演示模式脚本 | `DataPaths.demoPath01` |
+| `public/favicon.svg` | 站点图标 | `index.html` 引用 |
+| `docs/screenshots/*.png` | 菜单 / 游戏 / 演示 / 暂停 / 结算截图 | 本 README 展示，由项目运行时截取 |
+
+完整清单与角色模型约定见 [`public/models/ASSETS.md`](public/models/ASSETS.md)：模型采用 1 单位 = 1 米、脚部靠近 Y=0、面朝 +Z 的约定，敌人模型只下载一次后克隆。Vite 使用 `base: './'`，`src/config/assets.ts` 的 `assetUrl()` 负责拼出相对资源路径，以适配 GitHub Pages 子路径部署。
+
+### 来源与授权
+
+- **角色模型（4 个 GLB）**：由本小组在 Blender 5.2.3 LTS 于 2026-10-31 用基础立方体、圆柱、圆锥和球体自行建模并导出为 glTF Binary，属于自产素材，无外部下载、无第三方素材授权。`public/models/ASSETS.md` 记录了每个文件的角色、来源与约定；骨骼名（`Hips`、`Spine`、`Head`、`UpperArm.L/R`、`UpperLeg.L/R`）为后续布娃娃与动画预留，当前没有动画剪辑。
+- **地图 / UI / 音效 / 截图**：关卡数据、UI、Demo 脚本、favicon 和截图均为项目内程序化生成或运行时截取，未引入外部图片、音频或模型素材。音效由 `src/audio/AudioManager.ts` 使用 Web Audio 振荡器与噪声缓冲实时合成，不依赖外部音频文件。
+- **遗留声明说明**：`src/config/assets.ts` 中的 `AudioPaths` 仍列出 7 个 `.ogg` 路径，但仓库 `public/audio/` 中没有这些文件，源码里也没有任何模块导入 `AudioPaths`；实际音频由 `AudioManager` 合成。因此不会因这些路径产生资源 404，但它们不应被误认为已存在的外部音频素材。
+- **第三方库**：通过 npm 安装，按其各自许可证使用，仓库不复制其源码。
+
+| 依赖 | 许可证 | 上游 |
+|---|---|---|
+| `three` | MIT | https://github.com/mrdoob/three.js |
+| `@dimforge/rapier3d-compat` | Apache-2.0 | https://github.com/dimforge/rapier |
+| `vite` | MIT | https://github.com/vitejs/vite |
+| `typescript` | Apache-2.0 | https://github.com/microsoft/TypeScript |
+| `@types/three` | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+
+仓库目前没有根级 `LICENSE` 文件；自产素材与代码的对外授权方式待小组和课程统一决定，本 PR 不擅自添加许可证文件。
+
+### AI Assistance 披露
+
+本小节由 C 成员在 AI 辅助下整理，依据仓库中已有的 `public/models/ASSETS.md`、`package.json`、`src/config/assets.ts`、`src/managers/AssetLoader.ts` 与 `src/audio/AudioManager.ts` 核对事实后撰写，提交前由成员本人确认。AI 未用于生成任何个人观察、同伴评审意见、学习总结或私有报告内容；其他小节的贡献归各负责人所有，本 PR 不修改。
+
+---
+
 ## 已知取舍 / MVP 限制
 
 - **寻路**：为了先保证可玩，移动是直线移动 + 角色控制器滑动，没有 A* 绕障；树木是实体，必要时右键绕一下。
